@@ -131,7 +131,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import StatusBadge from '../common/StatusBadge.vue';
 import { X, MessageSquare } from 'lucide-vue-next';
 
@@ -148,6 +148,13 @@ const currentStatus = ref(props.inquiry.status);
 const newNote = ref('');
 const isUpdating = ref(false);
 const isAddingNote = ref(false);
+
+watch(() => props.inquiry, (val) => {
+  if (val) {
+    currentStatus.value = val.status;
+    newNote.value = '';
+  }
+});
 
 function handleStatusUpdate() {
   emit('status-updated', {

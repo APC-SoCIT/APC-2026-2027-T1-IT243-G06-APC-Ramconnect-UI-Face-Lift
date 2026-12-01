@@ -221,19 +221,28 @@ function openInquiry(inq) {
 }
 
 async function handleStatusUpdated({ inquiry_id, status }) {
-  await api.updateInquiryStatus(inquiry_id, status);
-  if (selectedInquiry.value && selectedInquiry.value.inquiry_id === inquiry_id) {
-    selectedInquiry.value.status = status;
+  try {
+    await api.updateInquiryStatus(inquiry_id, status);
+    if (selectedInquiry.value && selectedInquiry.value.inquiry_id === inquiry_id) {
+      selectedInquiry.value.status = status;
+    }
+    await loadInquiries();
+    await loadStats();
+  } catch (e) {
+    alert(e.message || 'Failed to update inquiry status.');
   }
-  await loadInquiries();
-  await loadStats();
 }
 
 async function handleNoteAdded({ inquiry_id, comment }) {
-  const res = await api.addInquiryNote(inquiry_id, comment);
-  if (selectedInquiry.value && selectedInquiry.value.inquiry_id === inquiry_id) {
-    if (!selectedInquiry.value.notes) selectedInquiry.value.notes = [];
-    selectedInquiry.value.notes.push(res.note);
+  try {
+    const res = await api.addInquiryNote(inquiry_id, comment);
+    if (selectedInquiry.value && selectedInquiry.value.inquiry_id === inquiry_id && res?.note) {
+      if (!selectedInquiry.value.notes) selectedInquiry.value.notes = [];
+      selectedInquiry.value.notes.push(res.note);
+    }
+    await loadInquiries();
+  } catch (e) {
+    alert(e.message || 'Failed to save inquiry note.');
   }
 }
 </script>

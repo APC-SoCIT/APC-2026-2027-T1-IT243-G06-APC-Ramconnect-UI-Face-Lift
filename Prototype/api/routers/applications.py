@@ -68,16 +68,27 @@ def submit_application(req: ApplicationCreate):
     full_name = " ".join(part for part in [req.first_name.strip(), req.last_name.strip()] if part)
     acad_year, term = _extract_acad_term(req)
 
-    # Lookup course title
+    db_client = get_supabase_db()
+
+    # Lookup course title from Supabase first, fallback to DB["courses"]
     course_name = req.course_id
-    for c in DB["courses"]:
-        if c["id"] == req.course_id:
-            course_name = c["name"]
-            break
+    found_course = False
+    if db_client:
+        try:
+            c_res = db_client.table("courses").select("name").eq("id", req.course_id).limit(1).execute()
+            if c_res.data:
+                course_name = c_res.data[0]["name"]
+                found_course = True
+        except Exception:
+            pass
+    if not found_course:
+        for c in DB["courses"]:
+            if c["id"] == req.course_id:
+                course_name = c["name"]
+                break
 
     user_id = str(uuid.uuid4())
     session_token = None
-    db_client = get_supabase_db()
 
     # Create user in Supabase Auth + public.users when Supabase is configured
     if supabase_admin:
@@ -152,6 +163,13 @@ def submit_application(req: ApplicationCreate):
 
     app_id = str(uuid.uuid4())
     payment_amount = float(DB["settings"].get("reservation_fee", 5000.00))
+    if db_client:
+        try:
+            s_res = db_client.table("site_settings").select("reservation_fee").eq("id", 1).limit(1).execute()
+            if s_res.data and s_res.data[0].get("reservation_fee") is not None:
+                payment_amount = float(s_res.data[0]["reservation_fee"])
+        except Exception:
+            pass
     now_iso = datetime.now().isoformat()
 
     new_app = {
@@ -279,19 +297,20 @@ def get_application(app_id: str):
 @router.post("/{app_id}/pay")
 def pay_reservation_fee(app_id: str, payment: PaymentSubmit):
     target = None
-    for a in DB["applications"]:
-        if a["appform_id"] == app_id:
-            target = a
-            break
-
     client = get_supabase_db()
-    if not target and client:
+    if client:
         try:
             res = client.table("applications").select("*").eq("appform_id", app_id).limit(1).execute()
             if res.data:
                 target = res.data[0]
-        except Exception:
-            pass
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Failed to retrieve application from Supabase: {e}")
+
+    if not target:
+        for a in DB["applications"]:
+            if a["appform_id"] == app_id:
+                target = a
+                break
 
     if not target:
         raise HTTPException(status_code=404, detail="Application not found")
@@ -302,6 +321,13 @@ def pay_reservation_fee(app_id: str, payment: PaymentSubmit):
     clean_first = target["first_name"][0].lower() if target.get("first_name") else "s"
     clean_last = target["last_name"].replace(" ", "").lower() if target.get("last_name") else "student"
     domain = DB["settings"].get("student_email_domain", "student.apc.edu.ph")
+    if client:
+        try:
+            s_res = client.table("site_settings").select("student_email_domain").eq("id", 1).limit(1).execute()
+            if s_res.data and s_res.data[0].get("student_email_domain"):
+                domain = s_res.data[0]["student_email_domain"]
+        except Exception:
+            pass
     now_iso = datetime.now().isoformat()
 
     updates = {
@@ -323,8 +349,8 @@ def pay_reservation_fee(app_id: str, payment: PaymentSubmit):
             res = client.table("applications").update(updates).eq("appform_id", app_id).execute()
             if res.data:
                 target = res.data[0]
-        except Exception:
-            pass
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Failed to record payment in Supabase: {e}")
 
     return {
         "message": "Payment verified and enrollment confirmed!",

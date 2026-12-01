@@ -9,8 +9,8 @@
               APC
             </div>
             <div>
-              <h3 class="text-white font-bold text-base">Asia Pacific College</h3>
-              <p class="text-xs text-apc-gold font-medium">Real Projects. Real Learning.</p>
+              <h3 class="text-white font-bold text-base">{{ siteStore.settings.school_name || 'Asia Pacific College' }}</h3>
+              <p class="text-xs text-apc-gold font-medium">{{ siteStore.settings.motto || 'Real Projects. Real Learning.' }}</p>
             </div>
           </div>
           <p class="text-xs text-slate-300 max-w-md leading-relaxed">
@@ -45,7 +45,7 @@
       </div>
 
       <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
-        <p>© 2026-2027 Asia Pacific College. All rights reserved.</p>
+        <p>{{ siteStore.settings.footer_text || '© 2026-2027 Asia Pacific College. All rights reserved.' }}</p>
         <div class="flex items-center space-x-4">
           <span class="hover:text-slate-300 cursor-pointer">Data Privacy Notice (R.A. 10173)</span>
           <span>•</span>
@@ -55,3 +55,9 @@
     </div>
   </footer>
 </template>
+
+<script setup>
+import { useSiteSettingsStore } from '../../stores/siteSettings';
+
+const siteStore = useSiteSettingsStore();
+</script>

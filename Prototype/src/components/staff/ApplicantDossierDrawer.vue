@@ -32,28 +32,28 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
             <button
               @click="setStatus('Qualified')"
-              :class="applicant.status === 'Qualified' ? 'ring-2 ring-emerald-500 bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
+              :class="targetStatus === 'Qualified' ? 'ring-2 ring-emerald-500 bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
               class="py-2.5 px-3 rounded-lg text-xs font-bold border border-emerald-300 transition-all text-center"
             >
               Qualify
             </button>
             <button
               @click="setStatus('Incomplete Dossier')"
-              :class="applicant.status === 'Incomplete Dossier' ? 'ring-2 ring-orange-500 bg-orange-600 text-white' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'"
+              :class="targetStatus === 'Incomplete Dossier' ? 'ring-2 ring-orange-500 bg-orange-600 text-white' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'"
               class="py-2.5 px-3 rounded-lg text-xs font-bold border border-orange-300 transition-all text-center"
             >
               Incomplete
             </button>
             <button
               @click="setStatus('Under Review')"
-              :class="applicant.status === 'Under Review' ? 'ring-2 ring-blue-500 bg-blue-600 text-white' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'"
+              :class="targetStatus === 'Under Review' ? 'ring-2 ring-blue-500 bg-blue-600 text-white' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'"
               class="py-2.5 px-3 rounded-lg text-xs font-bold border border-blue-300 transition-all text-center"
             >
               Under Review
             </button>
             <button
               @click="setStatus('Rejected')"
-              :class="applicant.status === 'Rejected' ? 'ring-2 ring-rose-500 bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'"
+              :class="targetStatus === 'Rejected' ? 'ring-2 ring-rose-500 bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'"
               class="py-2.5 px-3 rounded-lg text-xs font-bold border border-rose-300 transition-all text-center"
             >
               Reject
@@ -100,10 +100,114 @@
           </div>
         </div>
 
-        <!-- Applicant Profile Details -->
+        <!-- Applicant Profile Details (View or Edit Mode) -->
         <div>
-          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Applicant Personal Information</h4>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Applicant Application Details</h4>
+            <button
+              type="button"
+              @click="isEditing = !isEditing"
+              class="text-xs font-bold px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-apc-navy transition-colors"
+            >
+              {{ isEditing ? 'Cancel Edit' : 'Edit Application Form' }}
+            </button>
+          </div>
+
+          <!-- Edit Mode Form -->
+          <div v-if="isEditing" class="p-4 bg-amber-50/50 rounded-2xl border border-amber-200 space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Target Program</label>
+                <select v-model="editForm.course_id" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-900">
+                  <option v-for="c in siteStore.courses" :key="c.id" :value="c.id">{{ c.id }} — {{ c.name }}</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">First Name</label>
+                <input v-model="editForm.first_name" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Middle Name</label>
+                <input v-model="editForm.middle_name" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Last Name</label>
+                <input v-model="editForm.last_name" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Mobile Number</label>
+                <input v-model="editForm.mobile" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Date of Birth</label>
+                <input v-model="editForm.birth_date" type="date" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Entry Status</label>
+                <select v-model="editForm.entry_status" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900">
+                  <option value="Freshman">Freshman</option>
+                  <option value="Transferee">Transferee</option>
+                  <option value="Second Degree">Second Degree</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Sex</label>
+                <select v-model="editForm.sex" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Nationality</label>
+                <input v-model="editForm.nationality" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Academic Year</label>
+                <input v-model="editForm.acad_year" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Term</label>
+                <input v-model="editForm.term" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Home Address</label>
+                <input v-model="editForm.home_address" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">City / Municipality</label>
+                <input v-model="editForm.city" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Previous School</label>
+                <input v-model="editForm.prev_school" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">School Sector</label>
+                <select v-model="editForm.prev_school_sector" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900">
+                  <option value="Private">Private</option>
+                  <option value="Public">Public</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Last Year Attended</label>
+                <input v-model="editForm.prev_school_year" type="text" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900" />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button
+                type="button"
+                @click="saveApplicationEdit"
+                class="bg-apc-gold hover:bg-apc-goldDark text-apc-navy font-bold text-xs px-5 py-2.5 rounded-lg shadow-sm"
+              >
+                Save Application Changes
+              </button>
+            </div>
+          </div>
+
+          <!-- Read-only View Mode -->
+          <div v-else class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
             <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
               <span class="text-slate-400 block text-[11px]">Email Address</span>
               <span class="font-semibold text-slate-800 break-all">{{ applicant.email }}</span>
@@ -166,8 +270,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, reactive, watch } from 'vue';
 import StatusBadge from '../common/StatusBadge.vue';
+import { useSiteSettingsStore } from '../../stores/siteSettings';
 import { X, CheckCircle, Award } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -177,10 +282,43 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['close', 'status-updated']);
+const emit = defineEmits(['close', 'status-updated', 'application-updated']);
+const siteStore = useSiteSettingsStore();
 
 const targetStatus = ref(props.applicant.status);
 const notes = ref(props.applicant.officer_notes || '');
+const isEditing = ref(false);
+const editForm = reactive({});
+
+function syncFromApplicant(val) {
+  if (!val) return;
+  targetStatus.value = val.status;
+  notes.value = val.officer_notes || '';
+  Object.assign(editForm, {
+    course_id: val.course_id || '',
+    first_name: val.first_name || '',
+    middle_name: val.middle_name || '',
+    last_name: val.last_name || '',
+    mobile: val.mobile || '',
+    birth_date: val.birth_date || '',
+    sex: val.sex || 'Male',
+    nationality: val.nationality || 'Filipino',
+    entry_status: val.entry_status || 'Freshman',
+    acad_year: val.acad_year || '2026-2027',
+    term: val.term || 'Term 1',
+    home_address: val.home_address || '',
+    city: val.city || '',
+    prev_school: val.prev_school || '',
+    prev_school_sector: val.prev_school_sector || 'Private',
+    prev_school_year: val.prev_school_year || ''
+  });
+}
+
+syncFromApplicant(props.applicant);
+watch(() => props.applicant, (val) => {
+  isEditing.value = false;
+  syncFromApplicant(val);
+});
 
 function setStatus(st) {
   targetStatus.value = st;
@@ -192,5 +330,13 @@ function saveEvaluation() {
     status: targetStatus.value,
     officer_notes: notes.value
   });
+}
+
+function saveApplicationEdit() {
+  emit('application-updated', {
+    appform_id: props.applicant.appform_id,
+    payload: { ...editForm }
+  });
+  isEditing.value = false;
 }
 </script>

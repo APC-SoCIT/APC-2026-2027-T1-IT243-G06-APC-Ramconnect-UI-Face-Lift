@@ -10,6 +10,13 @@ export const useSiteSettingsStore = defineStore('siteSettings', () => {
   const formSections = ref([]);
   const isLoading = ref(true);
 
+  function applyThemeColors(s) {
+    if (typeof document === 'undefined' || !s) return;
+    const root = document.documentElement.style;
+    if (s.gold_color) root.setProperty('--apc-gold', s.gold_color);
+    if (s.navy_color) root.setProperty('--apc-navy', s.navy_color);
+  }
+
   async function fetchAll() {
     isLoading.value = true;
     try {
@@ -21,6 +28,7 @@ export const useSiteSettingsStore = defineStore('siteSettings', () => {
         api.getFormSchema()
       ]);
       settings.value = s;
+      applyThemeColors(s);
       courses.value = c;
       milestones.value = m;
       promos.value = p;
@@ -33,13 +41,17 @@ export const useSiteSettingsStore = defineStore('siteSettings', () => {
   }
 
   async function updateSettings(newSettings) {
-    settings.value = { ...settings.value, ...newSettings };
-    await api.saveSiteSettings(settings.value);
+    const merged = { ...settings.value, ...newSettings };
+    const res = await api.saveSiteSettings(merged);
+    settings.value = res.settings || merged;
+    applyThemeColors(settings.value);
+    return settings.value;
   }
 
   async function updateFormSections(newSections) {
-    formSections.value = newSections;
-    await api.saveFormSections(newSections);
+    const res = await api.saveFormSections(newSections);
+    formSections.value = res.sections || newSections;
+    return formSections.value;
   }
 
   return {

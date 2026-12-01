@@ -180,6 +180,15 @@
             </label>
           </div>
 
+          <div
+            v-if="submitError"
+            role="alert"
+            class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center space-x-2"
+          >
+            <AlertCircle class="w-4 h-4 shrink-0" />
+            <span>{{ submitError }}</span>
+          </div>
+
           <!-- Submit Button -->
           <button 
             type="submit" 
@@ -205,12 +214,13 @@ import { useAuthStore } from '../stores/auth';
 import { api } from '../api/client';
 import Navbar from '../components/common/Navbar.vue';
 import Footer from '../components/common/Footer.vue';
-import { CheckCircle2, Send } from 'lucide-vue-next';
+import { CheckCircle2, Send, AlertCircle } from 'lucide-vue-next';
 
 const siteStore = useSiteSettingsStore();
 const authStore = useAuthStore();
 const isSubmitting = ref(false);
 const submittedRef = ref(null);
+const submitError = ref('');
 const privacyConsent = ref(false);
 
 const form = reactive({
@@ -226,18 +236,32 @@ const form = reactive({
   question: ''
 });
 
-onMounted(() => {
+onMounted(async () => {
   siteStore.fetchAll();
+  if (authStore.isApplicant && authStore.user?.email) {
+    try {
+      const app = await api.getMyApplication(authStore.user.email);
+      if (app) {
+        if (!form.first_name) form.first_name = app.first_name || '';
+        if (!form.last_name) form.last_name = app.last_name || '';
+        if (!form.email) form.email = app.email || authStore.user.email;
+        if (!form.mobile) form.mobile = app.mobile || '';
+        if (!form.program_interest) form.program_interest = app.course_id || '';
+      }
+    } catch (e) {}
+  }
 });
 
 async function handleSubmit() {
   if (!privacyConsent.value) return;
+  submitError.value = '';
   isSubmitting.value = true;
   try {
     const res = await api.createInquiry(form);
     submittedRef.value = res.reference_id || 'INQ-' + Math.floor(10000 + Math.random() * 90000);
   } catch (e) {
     console.error(e);
+    submitError.value = e.message || 'Failed to submit inquiry. Please verify your details and try again.';
   } finally {
     isSubmitting.value = false;
   }

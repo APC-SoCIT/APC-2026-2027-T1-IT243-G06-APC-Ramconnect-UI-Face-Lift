@@ -198,12 +198,12 @@ function removeField(sIdx, fIdx) {
 async function publishForm() {
   isSaving.value = true;
   try {
-    await api.saveFormSections(sections.value);
-    await siteStore.updateFormSections(sections.value);
+    const saved = await siteStore.updateFormSections(sections.value);
+    sections.value = JSON.parse(JSON.stringify(saved));
     successMsg.value = 'Form published successfully! New schema will reflect on /apply immediately.';
     setTimeout(() => { successMsg.value = ''; }, 4000);
   } catch (e) {
-    alert("Failed to publish form.");
+    alert(e.message || "Failed to publish form.");
   } finally {
     isSaving.value = false;
   }

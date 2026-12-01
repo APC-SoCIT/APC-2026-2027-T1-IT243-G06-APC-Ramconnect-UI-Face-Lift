@@ -135,6 +135,32 @@ class ApplicationUpdateStatus(BaseModel):
     status: str
     officer_notes: Optional[str] = ""
 
+
+class ApplicationOfficerUpdate(BaseModel):
+    course_id: Optional[str] = None
+    first_name: Optional[str] = None
+    middle_name: Optional[str] = None
+    last_name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    mobile: Optional[str] = None
+    entry_status: Optional[str] = None
+    acad_year: Optional[str] = None
+    term: Optional[str] = None
+    birth_date: Optional[str] = None
+    sex: Optional[str] = None
+    nationality: Optional[str] = None
+    region: Optional[str] = None
+    city: Optional[str] = None
+    barangay: Optional[str] = None
+    home_address: Optional[str] = None
+    zip_code: Optional[str] = None
+    prev_school: Optional[str] = None
+    prev_school_sector: Optional[str] = None
+    prev_school_year: Optional[str] = None
+    answers: Optional[Dict[str, Any]] = None
+    status: Optional[str] = None
+    officer_notes: Optional[str] = None
+
 class PaymentSubmit(BaseModel):
     bank: str
     account_name: str

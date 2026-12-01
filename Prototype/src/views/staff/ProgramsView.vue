@@ -82,11 +82,21 @@ const siteStore = useSiteSettingsStore();
 const courses = ref([]);
 
 onMounted(async () => {
-  await siteStore.fetchAll();
-  courses.value = JSON.parse(JSON.stringify(siteStore.courses));
+  try {
+    courses.value = await api.getAllCourses();
+  } catch (e) {
+    await siteStore.fetchAll();
+    courses.value = JSON.parse(JSON.stringify(siteStore.courses));
+  }
 });
 
 async function handleUpdate(prog) {
-  await api.updateCourse(prog.id, prog);
+  try {
+    const res = await api.updateCourse(prog.id, prog);
+    if (res?.course) Object.assign(prog, res.course);
+    await siteStore.fetchAll();
+  } catch (e) {
+    alert(e.message || 'Failed to update program.');
+  }
 }
 </script>

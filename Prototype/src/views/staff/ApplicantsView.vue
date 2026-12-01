@@ -149,6 +149,7 @@
       :applicant="selectedApplicant"
       @close="selectedApplicant = null"
       @status-updated="handleDossierUpdated"
+      @application-updated="handleApplicationUpdated"
     />
   </div>
 </template>
@@ -179,11 +180,33 @@ function openDossier(app) {
 }
 
 async function handleDossierUpdated({ appform_id, status, officer_notes }) {
-  await api.updateApplicantStatus(appform_id, status, officer_notes);
-  if (selectedApplicant.value && selectedApplicant.value.appform_id === appform_id) {
-    selectedApplicant.value.status = status;
-    selectedApplicant.value.officer_notes = officer_notes;
+  try {
+    const res = await api.updateApplicantStatus(appform_id, status, officer_notes);
+    if (selectedApplicant.value && selectedApplicant.value.appform_id === appform_id) {
+      if (res?.application) {
+        selectedApplicant.value = res.application;
+      } else {
+        selectedApplicant.value.status = status;
+        selectedApplicant.value.officer_notes = officer_notes;
+      }
+    }
+    await loadApplicants();
+    alert('Dossier evaluation saved!');
+  } catch (e) {
+    alert(e.message || 'Failed to update applicant status.');
   }
-  await loadApplicants();
+}
+
+async function handleApplicationUpdated({ appform_id, payload }) {
+  try {
+    const res = await api.updateApplicantDossier(appform_id, payload);
+    if (res?.application && selectedApplicant.value?.appform_id === appform_id) {
+      selectedApplicant.value = res.application;
+    }
+    await loadApplicants();
+    alert('Application details updated!');
+  } catch (e) {
+    alert(e.message || 'Failed to update application details.');
+  }
 }
 </script>

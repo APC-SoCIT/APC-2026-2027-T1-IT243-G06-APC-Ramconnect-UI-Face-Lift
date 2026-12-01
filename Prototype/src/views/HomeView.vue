@@ -12,9 +12,8 @@
             <span>Academic Year 2026–2027 Admissions Now Open</span>
           </div>
 
-          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-            Your industry-based <br class="hidden sm:block"/>
-            <span class="text-apc-gold">learning begins here!</span>
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-apc-gold">
+            {{ siteStore.settings.headline || 'Your industry-based learning begins here!' }}
           </h1>
 
           <p class="text-base sm:text-lg text-slate-300 font-medium max-w-xl mx-auto lg:mx-0">

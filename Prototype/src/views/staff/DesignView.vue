@@ -199,11 +199,11 @@ onMounted(async () => {
 async function saveChanges() {
   isSaving.value = true;
   try {
-    await api.saveSiteSettings(settings);
-    await siteStore.updateSettings(settings);
+    const saved = await siteStore.updateSettings(settings);
+    Object.assign(settings, saved);
     alert("Site branding and settings published successfully!");
   } catch (e) {
-    alert("Failed to save settings.");
+    alert(e.message || "Failed to save settings.");
   } finally {
     isSaving.value = false;
   }

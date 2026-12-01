@@ -347,7 +347,10 @@ export const api = {
         body: JSON.stringify(payload)
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+      throw await parseApiError(res, 'Failed to submit inquiry.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
 
     // Fallback store
     const inquiries = loadStore(STORAGE_KEYS.INQUIRIES, DEFAULT_INQUIRIES);
@@ -366,9 +369,14 @@ export const api = {
 
   async getInquiries(status = 'All') {
     try {
-      const res = await fetch(`/api/inquiries?status=${encodeURIComponent(status)}`);
+      const res = await fetch(`/api/inquiries?status=${encodeURIComponent(status)}`, {
+        headers: authHeaders(false)
+      });
       if (res.ok) return await res.json();
-    } catch (e) {}
+      throw await parseApiError(res, 'Failed to load inquiries.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
     const list = loadStore(STORAGE_KEYS.INQUIRIES, DEFAULT_INQUIRIES);
     return status === 'All' ? list : list.filter(i => i.status === status);
   },
@@ -377,11 +385,14 @@ export const api = {
     try {
       const res = await fetch(`/api/inquiries/${id}/status`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ status })
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+      throw await parseApiError(res, 'Failed to update inquiry status.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
     const list = loadStore(STORAGE_KEYS.INQUIRIES, DEFAULT_INQUIRIES);
     const target = list.find(i => i.inquiry_id === id);
     if (target) {
@@ -395,11 +406,14 @@ export const api = {
     try {
       const res = await fetch(`/api/inquiries/${id}/notes`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ comment })
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+      throw await parseApiError(res, 'Failed to save inquiry note.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
     const list = loadStore(STORAGE_KEYS.INQUIRIES, DEFAULT_INQUIRIES);
     const target = list.find(i => i.inquiry_id === id);
     const note = {
@@ -568,15 +582,39 @@ export const api = {
     return { application: app };
   },
 
+  async updateApplicantDossier(appId, payload) {
+    try {
+      const res = await fetch(`/api/staff/applicants/${appId}`, {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) return await res.json();
+      throw await parseApiError(res, 'Failed to update application details.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
+    const apps = loadStore(STORAGE_KEYS.APPLICATIONS, DEFAULT_APPLICATIONS);
+    const app = apps.find(a => a.appform_id === appId);
+    if (app) {
+      Object.assign(app, payload);
+      saveStore(STORAGE_KEYS.APPLICATIONS, apps);
+    }
+    return { application: app };
+  },
+
   async saveSiteSettings(settings) {
     try {
       const res = await fetch('/api/staff/settings', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(settings)
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+      throw await parseApiError(res, 'Failed to save site settings.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
     saveStore(STORAGE_KEYS.SETTINGS, settings);
     return { settings };
   },
@@ -585,24 +623,41 @@ export const api = {
     try {
       const res = await fetch('/api/staff/form-builder', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(sections)
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+      throw await parseApiError(res, 'Failed to publish form structure.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
     saveStore(STORAGE_KEYS.SECTIONS, sections);
     return { sections };
+  },
+
+  async getAllCourses() {
+    try {
+      const res = await fetch('/api/staff/courses', { headers: authHeaders(false) });
+      if (res.ok) return await res.json();
+      throw await parseApiError(res, 'Failed to load courses.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
+    return loadStore(STORAGE_KEYS.COURSES, DEFAULT_COURSES);
   },
 
   async updateCourse(courseId, courseData) {
     try {
       const res = await fetch(`/api/staff/courses/${courseId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(courseData)
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+      throw await parseApiError(res, 'Failed to update course.');
+    } catch (e) {
+      if (!(e instanceof TypeError)) throw e;
+    }
     const courses = loadStore(STORAGE_KEYS.COURSES, DEFAULT_COURSES);
     const target = courses.find(c => c.id === courseId);
     if (target) {
