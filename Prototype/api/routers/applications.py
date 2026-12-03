@@ -33,7 +33,7 @@ def _extract_acad_term(req: ApplicationCreate) -> tuple[str, str]:
 
 
 def _email_exists(email: str) -> bool:
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             u_res = client.table("users").select("id").ilike("email", email).limit(1).execute()
@@ -203,12 +203,11 @@ def submit_application(req: ApplicationCreate):
     }
 
     # Persist application in Supabase when configured
-    if db_client:
+    app_db_client = db_client if supabase_admin else (get_supabase_db(f"Bearer {session_token}") if session_token else db_client)
+    if app_db_client:
         try:
-            res = db_client.table("applications").insert(new_app).execute()
-            if res.data:
-                new_app = res.data[0]
-                app_id = new_app.get("appform_id", app_id)
+            # returning="minimal" avoids SELECT RLS failure when running with anon key
+            app_db_client.table("applications").insert(new_app, returning="minimal").execute()
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Failed to save application in Supabase: {e}")
 
@@ -255,7 +254,7 @@ def get_my_application(email: Optional[str] = None, authorization: Optional[str]
     if not target_email:
         raise HTTPException(status_code=400, detail="Applicant email or authentication is required.")
 
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = (
@@ -279,8 +278,8 @@ def get_my_application(email: Optional[str] = None, authorization: Optional[str]
 
 
 @router.get("/{app_id}")
-def get_application(app_id: str):
-    client = get_supabase_db()
+def get_application(app_id: str, authorization: Optional[str] = Header(None)):
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("applications").select("*").eq("appform_id", app_id).limit(1).execute()
@@ -295,9 +294,9 @@ def get_application(app_id: str):
 
 
 @router.post("/{app_id}/pay")
-def pay_reservation_fee(app_id: str, payment: PaymentSubmit):
+def pay_reservation_fee(app_id: str, payment: PaymentSubmit, authorization: Optional[str] = Header(None)):
     target = None
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("applications").select("*").eq("appform_id", app_id).limit(1).execute()

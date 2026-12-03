@@ -53,8 +53,9 @@ def create_inquiry(req: InquiryCreate):
     client = get_supabase_db()
     if client:
         try:
-            res = client.table("inquiries").insert(payload).execute()
-            saved = res.data[0] if res.data else dict(payload)
+            # returning="minimal" avoids SELECT RLS failure when running with anon key
+            client.table("inquiries").insert(payload, returning="minimal").execute()
+            saved = {**payload, "created_at": datetime.now().isoformat()}
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Failed to save inquiry in Supabase: {e}")
     else:
@@ -72,8 +73,8 @@ def create_inquiry(req: InquiryCreate):
 
 
 @router.get("")
-def list_inquiries(status: Optional[str] = None):
-    client = get_supabase_db()
+def list_inquiries(status: Optional[str] = None, authorization: Optional[str] = Header(None)):
+    client = get_supabase_db(authorization)
     if client:
         try:
             query = client.table("inquiries").select("*").order("created_at", desc=True)
@@ -96,8 +97,8 @@ def list_inquiries(status: Optional[str] = None):
 
 
 @router.patch("/{inquiry_id}/status")
-def update_inquiry_status(inquiry_id: str, req: InquiryUpdateStatus):
-    client = get_supabase_db()
+def update_inquiry_status(inquiry_id: str, req: InquiryUpdateStatus, authorization: Optional[str] = Header(None)):
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = (
@@ -147,7 +148,7 @@ def add_inquiry_note(inquiry_id: str, req: InquiryNoteCreate, authorization: Opt
             pass
 
     note_id = str(uuid.uuid4())
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             check = client.table("inquiries").select("inquiry_id").eq("inquiry_id", inquiry_id).limit(1).execute()

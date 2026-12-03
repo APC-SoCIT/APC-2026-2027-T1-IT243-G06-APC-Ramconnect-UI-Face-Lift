@@ -16,9 +16,18 @@ if SUPABASE_URL and SUPABASE_KEY and "your-project-ref" not in SUPABASE_URL:
         print(f"Supabase connection init notice: {e}")
 
 
-def get_supabase_db():
-    """Return service-role Supabase client when available, else anon client."""
-    return supabase_admin or supabase
+def get_supabase_db(authorization: Optional[str] = None):
+    """Return service-role client, or anon client authenticated with caller JWT when available."""
+    if supabase_admin:
+        return supabase_admin
+    if authorization:
+        token = authorization.replace("Bearer ", "").strip()
+        if token and not token.startswith("token_"):
+            client = create_anon_client()
+            if client:
+                client.postgrest.auth(token)
+                return client
+    return supabase
 
 
 def create_anon_client():

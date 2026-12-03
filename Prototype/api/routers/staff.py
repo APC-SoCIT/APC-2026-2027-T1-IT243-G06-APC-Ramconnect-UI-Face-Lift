@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Header
 from typing import List, Dict, Any, Optional
 from ..schemas import ApplicationUpdateStatus, ApplicationOfficerUpdate, SiteSettingsSchema
 from ..database import DB, get_supabase_db
@@ -17,8 +17,8 @@ def _ensure_uuid(val: Optional[str]) -> str:
     return str(uuid.uuid4())
 
 
-def _fetch_all_applications() -> List[Dict[str, Any]]:
-    client = get_supabase_db()
+def _fetch_all_applications(authorization: Optional[str] = None) -> List[Dict[str, Any]]:
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("applications").select("*").order("created_at", desc=True).execute()
@@ -28,8 +28,8 @@ def _fetch_all_applications() -> List[Dict[str, Any]]:
     return DB["applications"]
 
 
-def _fetch_all_inquiries() -> List[Dict[str, Any]]:
-    client = get_supabase_db()
+def _fetch_all_inquiries(authorization: Optional[str] = None) -> List[Dict[str, Any]]:
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("inquiries").select("inquiry_id, status").execute()
@@ -40,11 +40,11 @@ def _fetch_all_inquiries() -> List[Dict[str, Any]]:
 
 
 @router.get("/stats")
-def get_dashboard_stats():
-    inqs = _fetch_all_inquiries()
+def get_dashboard_stats(authorization: Optional[str] = Header(None)):
+    inqs = _fetch_all_inquiries(authorization)
     total_inquiries = len(inqs)
     new_inquiries = len([i for i in inqs if i.get("status") == "New"])
-    apps = _fetch_all_applications()
+    apps = _fetch_all_applications(authorization)
     total_apps = len(apps)
     qualified_apps = len([a for a in apps if a.get("status") == "Qualified"])
     enrolled_apps = len([a for a in apps if a.get("status") == "Enrolled"])
@@ -58,8 +58,8 @@ def get_dashboard_stats():
 
 
 @router.get("/applicants")
-def list_applicants(query: Optional[str] = None, status: Optional[str] = None):
-    results = _fetch_all_applications()
+def list_applicants(query: Optional[str] = None, status: Optional[str] = None, authorization: Optional[str] = Header(None)):
+    results = _fetch_all_applications(authorization)
     if status and status != "All":
         results = [a for a in results if a.get("status") == status]
     if query:
@@ -76,7 +76,7 @@ def list_applicants(query: Optional[str] = None, status: Optional[str] = None):
 
 
 @router.patch("/applicants/{app_id}/status")
-def update_applicant_status(app_id: str, req: ApplicationUpdateStatus):
+def update_applicant_status(app_id: str, req: ApplicationUpdateStatus, authorization: Optional[str] = Header(None)):
     payload: Dict[str, Any] = {
         "status": req.status,
         "updated_at": datetime.now().isoformat(),
@@ -85,7 +85,7 @@ def update_applicant_status(app_id: str, req: ApplicationUpdateStatus):
         payload["officer_notes"] = req.officer_notes
 
     updated = None
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("applications").update(payload).eq("appform_id", app_id).execute()
@@ -112,12 +112,12 @@ def update_applicant_status(app_id: str, req: ApplicationUpdateStatus):
 
 
 @router.put("/applicants/{app_id}")
-def update_applicant_dossier(app_id: str, req: ApplicationOfficerUpdate):
+def update_applicant_dossier(app_id: str, req: ApplicationOfficerUpdate, authorization: Optional[str] = Header(None)):
     updates = {k: v for k, v in req.model_dump(exclude_unset=True).items() if v is not None}
     if "birth_date" in updates and not str(updates["birth_date"]).strip():
         updates["birth_date"] = None
 
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if "course_id" in updates:
         course_name = updates["course_id"]
         found = False
@@ -163,11 +163,11 @@ def update_applicant_dossier(app_id: str, req: ApplicationOfficerUpdate):
 
 
 @router.put("/settings")
-def update_site_settings(settings: SiteSettingsSchema):
+def update_site_settings(settings: SiteSettingsSchema, authorization: Optional[str] = Header(None)):
     payload = settings.model_dump()
     DB["settings"].update(payload)
 
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             db_payload = {
@@ -186,7 +186,7 @@ def update_site_settings(settings: SiteSettingsSchema):
 
 
 @router.put("/form-builder")
-def update_form_builder(sections: List[Dict[str, Any]]):
+def update_form_builder(sections: List[Dict[str, Any]], authorization: Optional[str] = Header(None)):
     normalized_sections: List[Dict[str, Any]] = []
     section_rows: List[Dict[str, Any]] = []
     field_rows: List[Dict[str, Any]] = []
@@ -224,7 +224,7 @@ def update_form_builder(sections: List[Dict[str, Any]]):
 
         normalized_sections.append({**sec_record, "fields": sec_fields})
 
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             existing_secs = client.table("form_sections").select("section_id").execute().data or []
@@ -252,8 +252,8 @@ def update_form_builder(sections: List[Dict[str, Any]]):
 
 
 @router.get("/courses")
-def list_all_courses():
-    client = get_supabase_db()
+def list_all_courses(authorization: Optional[str] = Header(None)):
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("courses").select("*").order("sort_order").execute()
@@ -264,11 +264,11 @@ def list_all_courses():
 
 
 @router.put("/courses/{course_id}")
-def update_course(course_id: str, course_data: Dict[str, Any]):
+def update_course(course_id: str, course_data: Dict[str, Any], authorization: Optional[str] = Header(None)):
     allowed = {"name", "level", "category", "description", "outcomes", "info_url", "quota", "sort_order", "active"}
     payload = {k: v for k, v in course_data.items() if k in allowed}
 
-    client = get_supabase_db()
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("courses").update(payload).eq("id", course_id).execute()
@@ -293,8 +293,8 @@ def update_course(course_id: str, course_data: Dict[str, Any]):
 
 
 @router.post("/courses")
-def add_course(course_data: Dict[str, Any]):
-    client = get_supabase_db()
+def add_course(course_data: Dict[str, Any], authorization: Optional[str] = Header(None)):
+    client = get_supabase_db(authorization)
     if client:
         try:
             res = client.table("courses").insert(course_data).execute()

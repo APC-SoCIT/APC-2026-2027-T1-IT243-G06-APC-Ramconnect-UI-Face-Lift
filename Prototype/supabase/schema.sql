@@ -239,6 +239,28 @@ CREATE POLICY "Staff can update all applications" ON public.applications FOR UPD
 CREATE POLICY "Users can view own profile" ON public.users FOR SELECT TO authenticated USING (auth.uid() = id);
 CREATE POLICY "Users can insert own profile" ON public.users FOR INSERT TO authenticated WITH CHECK (auth.uid() = id);
 
+-- Staff CMS & Form Builder write policies
+CREATE POLICY "Staff can manage site_settings" ON public.site_settings FOR ALL TO authenticated USING (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+) WITH CHECK (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+);
+CREATE POLICY "Staff can manage courses" ON public.courses FOR ALL TO authenticated USING (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+) WITH CHECK (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+);
+CREATE POLICY "Staff can manage form_sections" ON public.form_sections FOR ALL TO authenticated USING (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+) WITH CHECK (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+);
+CREATE POLICY "Staff can manage form_fields" ON public.form_fields FOR ALL TO authenticated USING (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+) WITH CHECK (
+  EXISTS (SELECT 1 FROM public.users u WHERE u.id = auth.uid() AND u.role IN ('admission_officer', 'marketing_admin', 'registrar', 'itro_admin'))
+);
+
 -- Sync new Supabase Auth signups into public.users
 CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS TRIGGER
