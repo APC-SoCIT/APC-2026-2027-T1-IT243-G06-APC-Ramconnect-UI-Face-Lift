@@ -33,7 +33,7 @@ def _extract_acad_term(req: ApplicationCreate) -> tuple[str, str]:
 
 
 def _email_exists(email: str) -> bool:
-    client = get_supabase_db(authorization)
+    client = get_supabase_db()
     if client:
         try:
             u_res = client.table("users").select("id").ilike("email", email).limit(1).execute()
