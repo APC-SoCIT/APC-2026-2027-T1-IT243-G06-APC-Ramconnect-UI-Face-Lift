@@ -3,6 +3,21 @@
     <Navbar />
 
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <!-- Portal Top Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Applicant Portal</span>
+        <div class="flex items-center space-x-3">
+          <router-link to="/inquire" class="inline-flex items-center space-x-1.5 text-xs font-bold text-apc-navy bg-white border border-slate-300 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition-colors">
+            <MessageSquare class="w-3.5 h-3.5" />
+            <span>Submit Inquiry</span>
+          </router-link>
+          <button @click="handleLogout" class="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-rose-700 bg-white border border-slate-300 hover:border-rose-300 px-3.5 py-2 rounded-xl transition-colors">
+            <LogOut class="w-3.5 h-3.5" />
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Loading State -->
       <div v-if="isLoading" class="text-center py-20">
         <div class="w-10 h-10 border-4 border-slate-200 border-t-apc-navy rounded-full animate-spin mx-auto"></div>
@@ -207,17 +222,22 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { api } from '../api/client';
 import Navbar from '../components/common/Navbar.vue';
 import Footer from '../components/common/Footer.vue';
 import StatusBadge from '../components/common/StatusBadge.vue';
 import PaymentModal from '../components/applicant/PaymentModal.vue';
-import { FileQuestion, ArrowRight, CreditCard, Bell, Award, X } from 'lucide-vue-next';
+import { FileQuestion, ArrowRight, CreditCard, Bell, Award, X, MessageSquare, LogOut } from 'lucide-vue-next';
 
-const route = useRoute();
+const router = useRouter();
 const authStore = useAuthStore();
+
+function handleLogout() {
+  authStore.logout();
+  router.push('/');
+}
 
 const application = ref(null);
 const isLoading = ref(true);

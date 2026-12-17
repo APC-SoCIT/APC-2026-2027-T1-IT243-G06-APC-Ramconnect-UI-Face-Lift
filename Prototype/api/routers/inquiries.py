@@ -98,12 +98,16 @@ def list_inquiries(status: Optional[str] = None, authorization: Optional[str] = 
 
 @router.patch("/{inquiry_id}/status")
 def update_inquiry_status(inquiry_id: str, req: InquiryUpdateStatus, authorization: Optional[str] = Header(None)):
+    update_fields = {"status": req.status, "updated_at": datetime.now().isoformat()}
+    if req.preferred_date is not None:
+        update_fields["preferred_date"] = req.preferred_date.strip() or None
+
     client = get_supabase_db(authorization)
     if client:
         try:
             res = (
                 client.table("inquiries")
-                .update({"status": req.status, "updated_at": datetime.now().isoformat()})
+                .update(update_fields)
                 .eq("inquiry_id", inquiry_id)
                 .execute()
             )
@@ -125,6 +129,8 @@ def update_inquiry_status(inquiry_id: str, req: InquiryUpdateStatus, authorizati
     for i in DB["inquiries"]:
         if i["inquiry_id"] == inquiry_id:
             i["status"] = req.status
+            if req.preferred_date is not None:
+                i["preferred_date"] = update_fields["preferred_date"]
             return {"message": "Status updated", "inquiry": i}
     raise HTTPException(status_code=404, detail="Inquiry not found")
 

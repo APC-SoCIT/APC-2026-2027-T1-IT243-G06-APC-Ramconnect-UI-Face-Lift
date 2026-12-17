@@ -8,10 +8,6 @@ import PortalView from '../views/PortalView.vue';
 import LoginView from '../views/LoginView.vue';
 
 import DashboardView from '../views/staff/DashboardView.vue';
-import ApplicantsView from '../views/staff/ApplicantsView.vue';
-import FormBuilderView from '../views/staff/FormBuilderView.vue';
-import ProgramsView from '../views/staff/ProgramsView.vue';
-import DesignView from '../views/staff/DesignView.vue';
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
@@ -21,12 +17,9 @@ const routes = [
   { path: '/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
   { path: '/register', redirect: '/apply' },
   
-  // Staff CRM & CMS Hub
+  // Staff IMS (Single-page workspace with modular sidebar components)
   { path: '/staff', name: 'staff-dashboard', component: DashboardView, meta: { requiresStaff: true } },
-  { path: '/staff/applicants', name: 'staff-applicants', component: ApplicantsView, meta: { requiresStaff: true } },
-  { path: '/staff/form-builder', name: 'staff-form-builder', component: FormBuilderView, meta: { requiresStaff: true } },
-  { path: '/staff/programs', name: 'staff-programs', component: ProgramsView, meta: { requiresStaff: true } },
-  { path: '/staff/design', name: 'staff-design', component: DesignView, meta: { requiresStaff: true } },
+  { path: '/staff/:pathMatch(.*)*', redirect: '/staff' },
   
   // Catch-all
   { path: '/:pathMatch(.*)*', redirect: '/' }
@@ -56,7 +49,7 @@ router.beforeEach((to, from, next) => {
 
   if (to.meta.requiresStaff) {
     if (!authStore.isAuthenticated) {
-      return next({ name: 'login', query: { redirect: to.fullPath } });
+      return next({ name: 'login' });
     }
     if (!authStore.isStaff) {
       return next({ name: 'portal' });
@@ -65,7 +58,7 @@ router.beforeEach((to, from, next) => {
 
   if (to.meta.requiresAuth) {
     if (!authStore.isAuthenticated) {
-      return next({ name: 'login', query: { redirect: to.fullPath } });
+      return next({ name: 'login' });
     }
     if (authStore.isStaff) {
       return next({ name: 'staff-dashboard' });

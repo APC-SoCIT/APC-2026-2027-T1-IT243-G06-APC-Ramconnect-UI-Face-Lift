@@ -51,7 +51,12 @@
 
         <!-- Career Prospects Preview Button -->
         <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-[11px] text-slate-400 font-medium">Quota: {{ course.quota || 100 }} slots</span>
+          <span
+            :class="slotsLeft(course) === 0 ? 'text-rose-600 font-bold' : (slotsLeft(course) <= 10 ? 'text-amber-700 font-semibold' : 'text-slate-500 font-medium')"
+            class="text-[11px]"
+          >
+            {{ slotsLeft(course) }} / {{ course.quota || 100 }} slots left
+          </span>
           <button 
             type="button" 
             @click.stop="openPreview(course)"
@@ -153,5 +158,14 @@ function selectCourse(id) {
 
 function openPreview(course) {
   previewCourse.value = course;
+}
+
+function slotsLeft(course) {
+  if (course.slots_left !== undefined && course.slots_left !== null) {
+    return course.slots_left;
+  }
+  const quota = Number(course.quota || 100);
+  const taken = Number(course.slots_taken || 0);
+  return Math.max(0, quota - taken);
 }
 </script>

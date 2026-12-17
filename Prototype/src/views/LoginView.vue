@@ -10,10 +10,10 @@
             APC
           </div>
           <h2 class="text-2xl font-bold text-slate-900">
-            {{ isApplicantOnly ? 'Applicant Portal Sign In' : (isStaffOnly ? 'Admissions Staff Sign In' : 'Sign In to RamConnect') }}
+            Sign In to RamConnect
           </h2>
           <p class="text-xs text-slate-500">
-            {{ isApplicantOnly ? 'Sign in with your registered applicant email to track your application status' : 'Access your applicant portal or staff management dashboard' }}
+            Enter your credentials to access your Applicant Portal or Staff Dashboard
           </p>
         </div>
 
@@ -75,9 +75,12 @@
           </button>
         </form>
 
-        <div class="pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
-          New applicant? 
-          <router-link to="/apply" class="text-apc-navy font-bold hover:underline">Start an Application</router-link>
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <router-link to="/" class="hover:text-apc-navy font-semibold">← Back to Front Page</router-link>
+          <div>
+            New applicant? 
+            <router-link to="/apply" class="text-apc-navy font-bold hover:underline">Apply Now</router-link>
+          </div>
         </div>
       </div>
     </main>
@@ -87,8 +90,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import Navbar from '../components/common/Navbar.vue';
 import Footer from '../components/common/Footer.vue';
@@ -96,7 +99,6 @@ import { Eye, EyeOff } from 'lucide-vue-next';
 
 const authStore = useAuthStore();
 const router = useRouter();
-const route = useRoute();
 
 const email = ref('');
 const password = ref('');
@@ -104,25 +106,12 @@ const showPassword = ref(false);
 const errorMessage = ref('');
 const isSubmitting = ref(false);
 
-const isApplicantOnly = computed(() => String(route.query.redirect || '').startsWith('/portal'));
-const isStaffOnly = computed(() => String(route.query.redirect || '').startsWith('/staff'));
-
 async function handleLogin() {
   errorMessage.value = '';
   isSubmitting.value = true;
   try {
-    await authStore.login(email.value, password.value, {
-      disallowStaff: isApplicantOnly.value,
-      requireStaff: isStaffOnly.value
-    });
-    const redirect = route.query.redirect;
-    if (redirect) {
-      router.push(redirect);
-    } else if (authStore.isStaff) {
-      router.push('/staff');
-    } else {
-      router.push('/portal');
-    }
+    await authStore.login(email.value, password.value);
+    router.push(authStore.isStaff ? '/staff' : '/portal');
   } catch (e) {
     errorMessage.value = e.message || 'Invalid credentials. Please try again.';
   } finally {

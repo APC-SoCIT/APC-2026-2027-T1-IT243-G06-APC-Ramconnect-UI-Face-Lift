@@ -381,12 +381,16 @@ export const api = {
     return status === 'All' ? list : list.filter(i => i.status === status);
   },
 
-  async updateInquiryStatus(id, status) {
+  async updateInquiryStatus(id, status, preferredDate = undefined) {
+    const payload = { status };
+    if (preferredDate !== undefined) {
+      payload.preferred_date = preferredDate || null;
+    }
     try {
       const res = await fetch(`/api/inquiries/${id}/status`, {
         method: 'PATCH',
         headers: authHeaders(),
-        body: JSON.stringify({ status })
+        body: JSON.stringify(payload)
       });
       if (res.ok) return await res.json();
       throw await parseApiError(res, 'Failed to update inquiry status.');
@@ -397,6 +401,9 @@ export const api = {
     const target = list.find(i => i.inquiry_id === id);
     if (target) {
       target.status = status;
+      if (preferredDate !== undefined) {
+        target.preferred_date = preferredDate || null;
+      }
       saveStore(STORAGE_KEYS.INQUIRIES, list);
     }
     return { inquiry: target };

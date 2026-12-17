@@ -26,23 +26,23 @@
         </div>
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-            Inquiry Ticket Created
+            INQUIRY SUBMITTED
           </span>
           <h2 class="text-2xl font-extrabold text-slate-900 mt-3">Thank you for reaching out!</h2>
           <p class="text-xs text-slate-600 mt-2 max-w-md mx-auto">
-            Your inquiry has been logged directly into our admissions CRM pipeline. An admissions counselor will reach out via email or phone.
+            Your inquiry has been submitted. An admissions counselor will reach out via email or phone.
           </p>
         </div>
 
         <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 inline-block text-left min-w-[280px]">
-          <span class="text-[11px] text-slate-400 block uppercase font-bold tracking-wider">Your Tracking Reference</span>
+          <span class="text-[11px] text-slate-400 block uppercase font-bold tracking-wider">YOUR INQUIRY ID</span>
           <span class="text-xl font-black text-apc-navy font-mono">{{ submittedRef }}</span>
           <p class="text-[11px] text-slate-500 mt-1">Keep this code handy if you visit campus or call admissions.</p>
         </div>
 
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-          <router-link :to="authStore.isApplicant ? '/portal' : '/apply'" class="w-full sm:w-auto bg-apc-gold hover:bg-apc-goldDark text-apc-navy font-bold text-xs px-6 py-3 rounded-xl shadow transition-colors">
-            {{ authStore.isApplicant ? 'Go to My Dashboard' : 'Proceed to Online Application' }}
+          <router-link :to="authStore.isApplicant ? '/portal' : '/'" class="w-full sm:w-auto bg-apc-gold hover:bg-apc-goldDark text-apc-navy font-bold text-xs px-6 py-3 rounded-xl shadow transition-colors">
+            {{ authStore.isApplicant ? 'Back to Applicant Portal' : 'Back to Front Page' }}
           </router-link>
           <button @click="resetForm" class="w-full sm:w-auto border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-xs px-6 py-3 rounded-xl transition-colors">
             Submit Another Inquiry
@@ -52,9 +52,14 @@
 
       <!-- Inquiry Form -->
       <div v-else class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 apc-card-shadow space-y-6">
-        <div class="border-b border-slate-100 pb-4">
-          <h2 class="text-lg font-bold text-slate-900">Prospective Student Inquiry Form</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Fields marked with an asterisk (<span class="text-rose-600">*</span>) are required.</p>
+        <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Prospective Student Inquiry Form</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Fields marked with an asterisk (<span class="text-rose-600">*</span>) are required.</p>
+          </div>
+          <router-link :to="authStore.isApplicant ? '/portal' : '/'" class="text-xs font-semibold text-apc-navy hover:underline">
+            {{ authStore.isApplicant ? '← Back to Applicant Portal' : '← Back to Front Page' }}
+          </router-link>
         </div>
 
         <form @submit.prevent="handleSubmit" class="space-y-5">
@@ -128,8 +133,8 @@
             </div>
           </div>
 
-          <!-- Program Interest & Visit Mode -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Program Interest, Visit Mode & Preferred Meeting Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Program of Interest</label>
               <select 
@@ -151,6 +156,14 @@
                 <option value="onsite">On-Campus Visit (Makati)</option>
                 <option value="online">Online Consultation (MS Teams)</option>
               </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Preferred Meeting Date</label>
+              <input
+                type="date"
+                v-model="form.preferred_date"
+                class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-apc-gold outline-none"
+              />
             </div>
           </div>
 

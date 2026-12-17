@@ -121,7 +121,7 @@ const authStore = useAuthStore();
 const router = useRouter();
 
 const selectedCourseId = ref('BSCS');
-const consentGiven = ref(true);
+const consentGiven = ref(false);
 const isSubmitting = ref(false);
 const validationError = ref('');
 const isDuplicateEmail = ref(false);

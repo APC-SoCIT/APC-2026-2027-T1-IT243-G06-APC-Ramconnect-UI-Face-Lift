@@ -21,27 +21,41 @@
 
       <!-- Drawer Content -->
       <div class="flex-1 overflow-y-auto p-6 space-y-6">
-        <!-- Status Action Card -->
-        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
-          <label class="block text-xs font-bold text-amber-950 mb-1.5 uppercase tracking-wide">
-            Update Inquiry Pipeline Status
-          </label>
-          <div class="flex items-center space-x-2">
-            <select 
-              v-model="currentStatus" 
-              class="flex-1 text-xs bg-white border border-amber-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:ring-2 focus:ring-apc-gold outline-none"
-            >
-              <option value="New">New</option>
-              <option value="Contacted">Contacted</option>
-              <option value="Scheduled">Scheduled (On-Campus)</option>
-              <option value="Closed">Closed / Converted</option>
-            </select>
+        <!-- Status & Meeting Date Action Card -->
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-amber-950 mb-1 uppercase tracking-wide">
+                Pipeline Status
+              </label>
+              <select 
+                v-model="currentStatus" 
+                class="w-full text-xs bg-white border border-amber-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:ring-2 focus:ring-apc-gold outline-none"
+              >
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Scheduled">Scheduled (On-Campus)</option>
+                <option value="Closed">Closed / Converted</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-950 mb-1 uppercase tracking-wide">
+                Preferred Meeting Date
+              </label>
+              <input
+                type="date"
+                v-model="currentPreferredDate"
+                class="w-full text-xs bg-white border border-amber-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:ring-2 focus:ring-apc-gold outline-none"
+              />
+            </div>
+          </div>
+          <div class="flex justify-end">
             <button 
               @click="handleStatusUpdate" 
               :disabled="isUpdating"
               class="bg-apc-navy hover:bg-apc-navyLight text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors shadow disabled:opacity-50"
             >
-              Save Status
+              Save Changes
             </button>
           </div>
         </div>
@@ -145,6 +159,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'status-updated', 'note-added']);
 
 const currentStatus = ref(props.inquiry.status);
+const currentPreferredDate = ref(props.inquiry.preferred_date || '');
 const newNote = ref('');
 const isUpdating = ref(false);
 const isAddingNote = ref(false);
@@ -152,6 +167,7 @@ const isAddingNote = ref(false);
 watch(() => props.inquiry, (val) => {
   if (val) {
     currentStatus.value = val.status;
+    currentPreferredDate.value = val.preferred_date || '';
     newNote.value = '';
   }
 });
@@ -159,7 +175,8 @@ watch(() => props.inquiry, (val) => {
 function handleStatusUpdate() {
   emit('status-updated', {
     inquiry_id: props.inquiry.inquiry_id,
-    status: currentStatus.value
+    status: currentStatus.value,
+    preferred_date: currentPreferredDate.value || ''
   });
 }
 

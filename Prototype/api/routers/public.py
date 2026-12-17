@@ -20,14 +20,36 @@ def get_site_settings():
 @router.get("/courses")
 def get_courses():
     client = get_supabase_db()
+    courses = None
+    counts = {}
     if client:
         try:
             res = client.table("courses").select("*").eq("active", True).order("sort_order").execute()
             if res.data is not None:
-                return res.data
+                courses = [dict(c) for c in res.data]
+            apps_res = client.table("applications").select("course_id").execute()
+            for app in (apps_res.data or []):
+                cid = app.get("course_id")
+                if cid:
+                    counts[cid] = counts.get(cid, 0) + 1
         except Exception:
-            pass
-    return [c for c in DB["courses"] if c.get("active", True)]
+            courses = None
+
+    if courses is None:
+        courses = [dict(c) for c in DB["courses"] if c.get("active", True)]
+        counts = {}
+        for app in DB.get("applications", []):
+            cid = app.get("course_id")
+            if cid:
+                counts[cid] = counts.get(cid, 0) + 1
+
+    for c in courses:
+        quota = int(c.get("quota") or 100)
+        taken = counts.get(c.get("id"), 0)
+        c["slots_taken"] = taken
+        c["slots_left"] = max(0, quota - taken)
+
+    return courses
 
 
 @router.get("/milestones")

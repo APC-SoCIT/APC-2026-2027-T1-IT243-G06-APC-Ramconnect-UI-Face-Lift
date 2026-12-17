@@ -82,23 +82,22 @@
                 <ArrowRight class="w-5 h-5 text-apc-gold" />
               </router-link>
 
-              <!-- Portal Login / Status -->
+              <!-- Unified Login (RBAC routes to Applicant Portal or Staff CRM) -->
               <router-link 
-                to="/portal"
+                to="/login"
                 class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-sm px-5 py-3.5 rounded-xl border border-slate-300 transition-colors"
               >
                 <div class="text-left">
-                  <div class="text-xs text-slate-500 uppercase font-semibold">Existing Applicant?</div>
-                  <div class="font-extrabold text-slate-900">Track My Application Status</div>
+                  <div class="text-xs text-slate-500 uppercase font-semibold">Applicant or Staff?</div>
+                  <div class="font-extrabold text-slate-900">Sign In to RamConnect</div>
                 </div>
                 <UserCheck class="w-5 h-5 text-slate-600" />
               </router-link>
             </div>
 
             <!-- Mode Notice -->
-            <div class="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <div class="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-center">
               <span>Learning Mode: <strong>HyFlex (Onsite & Online)</strong></span>
-              <router-link to="/login" class="text-apc-navy font-bold hover:underline">Staff Login →</router-link>
             </div>
           </div>
         </div>

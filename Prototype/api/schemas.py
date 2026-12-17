@@ -106,6 +106,7 @@ class InquiryNoteCreate(BaseModel):
 
 class InquiryUpdateStatus(BaseModel):
     status: str
+    preferred_date: Optional[str] = None
 
 # --- Application Schemas ---
 class ApplicationCreate(BaseModel):
